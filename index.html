@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>India Time Converter</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --glass: rgba(255, 255, 255, 0.16);
+      --glass-strong: rgba(255, 255, 255, 0.24);
+      --stroke: rgba(255, 255, 255, 0.32);
+      --text: #fff8f1;
+      --muted: rgba(255, 248, 241, 0.72);
+      --shadow: rgba(66, 9, 0, 0.38);
+      --accent: #ffd18f;
+      --accent-deep: #ff8f4c;
+      --ink: #401006;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 15% 16%, rgba(255, 209, 143, 0.42), transparent 28%),
+        radial-gradient(circle at 84% 10%, rgba(255, 143, 76, 0.34), transparent 31%),
+        radial-gradient(circle at 50% 88%, rgba(255, 86, 54, 0.26), transparent 30%),
+        linear-gradient(135deg, #c95b12 0%, #9f220f 48%, #4c0909 100%);
+      display: grid;
+      place-items: center;
+      padding: 32px 18px;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+      background-size: 42px 42px;
+      mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.7), transparent);
+    }
+
+    .app {
+      width: min(100%, 1060px);
+      display: grid;
+      gap: 18px;
+      animation: riseIn 650ms ease both;
+    }
+
+    .converter {
+      display: grid;
+      grid-template-columns: minmax(280px, 0.82fr) minmax(0, 1.18fr);
+      gap: 24px;
+      padding: clamp(22px, 4vw, 38px);
+      border: 1px solid var(--stroke);
+      border-radius: 30px;
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.09));
+      box-shadow: 0 28px 80px var(--shadow);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .converter::after {
+      content: "";
+      position: absolute;
+      inset: 1px;
+      border-radius: 29px;
+      pointer-events: none;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.38);
+    }
+
+    .panel,
+    .results {
+      position: relative;
+      z-index: 1;
+    }
+
+    .title {
+      margin: 0 0 10px;
+      font-size: clamp(2rem, 5.4vw, 4rem);
+      line-height: 0.98;
+      letter-spacing: 0;
+      font-weight: 800;
+    }
+
+    .subtitle {
+      margin: 0 0 30px;
+      color: var(--muted);
+      font-size: 1rem;
+      line-height: 1.6;
+      max-width: 42ch;
+    }
+
+    .field-group {
+      display: grid;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    label {
+      color: rgba(255, 248, 241, 0.86);
+      font-size: 0.88rem;
+      font-weight: 700;
+      letter-spacing: 0;
+    }
+
+    .input-shell {
+      display: flex;
+      align-items: center;
+      min-height: 58px;
+      padding: 0 16px;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.13);
+      transition: transform 180ms ease, border-color 180ms ease, background 180ms ease, box-shadow 180ms ease;
+    }
+
+    .input-shell:focus-within {
+      transform: translateY(-1px);
+      border-color: rgba(255, 226, 180, 0.9);
+      background: rgba(255, 255, 255, 0.2);
+      box-shadow: 0 0 0 4px rgba(255, 209, 143, 0.16);
+    }
+
+    input {
+      width: 100%;
+      border: 0;
+      outline: 0;
+      background: transparent;
+      color: var(--text);
+      font: inherit;
+      font-size: 1rem;
+      font-weight: 700;
+      min-width: 0;
+      color-scheme: dark;
+    }
+
+    input::-webkit-calendar-picker-indicator {
+      cursor: pointer;
+      filter: invert(1) sepia(0.3) saturate(1.8);
+      opacity: 0.78;
+    }
+
+    .india-card {
+      margin-top: 20px;
+      padding: 18px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 20px;
+      background: rgba(60, 9, 5, 0.22);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    }
+
+    .india-label,
+    .city-country {
+      color: var(--muted);
+      font-size: 0.84rem;
+      font-weight: 700;
+    }
+
+    .india-time {
+      margin-top: 8px;
+      color: var(--accent);
+      font-size: clamp(1.8rem, 4vw, 2.8rem);
+      line-height: 1;
+      font-weight: 800;
+      overflow-wrap: anywhere;
+    }
+
+    .india-date {
+      margin-top: 8px;
+      color: rgba(255, 248, 241, 0.72);
+      font-size: 0.92rem;
+      line-height: 1.4;
+    }
+
+    .button-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+    }
+
+    button {
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.13);
+      font: inherit;
+      font-weight: 800;
+      border-radius: 16px;
+      min-height: 48px;
+      padding: 0 16px;
+      cursor: pointer;
+      transition: transform 180ms ease, background 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+    }
+
+    button:hover {
+      transform: translateY(-2px);
+      border-color: rgba(255, 226, 180, 0.78);
+      background: rgba(255, 255, 255, 0.22);
+      box-shadow: 0 12px 28px rgba(80, 12, 0, 0.2);
+    }
+
+    button:focus-visible {
+      outline: 0;
+      box-shadow: 0 0 0 4px rgba(255, 209, 143, 0.22);
+    }
+
+    .primary-btn {
+      color: var(--ink);
+      border-color: rgba(255, 255, 255, 0.42);
+      background: linear-gradient(135deg, #fff1d8, #ffb568);
+    }
+
+    .results {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .city-card {
+      min-height: 154px;
+      display: grid;
+      align-content: space-between;
+      gap: 14px;
+      padding: 18px;
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      transition: transform 180ms ease, background 180ms ease, border-color 180ms ease;
+    }
+
+    .city-card:hover {
+      transform: translateY(-3px);
+      background: rgba(255, 255, 255, 0.17);
+      border-color: rgba(255, 226, 180, 0.44);
+    }
+
+    .city-name {
+      margin: 0;
+      font-size: 1.08rem;
+      line-height: 1.2;
+      font-weight: 800;
+    }
+
+    .city-time {
+      color: var(--accent);
+      font-size: clamp(1.65rem, 3vw, 2.45rem);
+      line-height: 1;
+      font-weight: 800;
+      overflow-wrap: anywhere;
+    }
+
+    .city-date {
+      color: rgba(255, 248, 241, 0.72);
+      font-size: 0.88rem;
+      line-height: 1.4;
+    }
+
+    .day-chip {
+      justify-self: start;
+      padding: 6px 10px;
+      border-radius: 999px;
+      color: var(--ink);
+      background: rgba(255, 209, 143, 0.92);
+      font-size: 0.75rem;
+      font-weight: 800;
+    }
+
+    footer {
+      color: rgba(255, 248, 241, 0.72);
+      text-align: center;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    @keyframes riseIn {
+      from {
+        opacity: 0;
+        transform: translateY(18px) scale(0.98);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    @media (max-width: 860px) {
+      body {
+        align-items: start;
+        padding-top: 22px;
+      }
+
+      .converter {
+        grid-template-columns: 1fr;
+        border-radius: 24px;
+      }
+
+      .converter::after {
+        border-radius: 23px;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .results {
+        grid-template-columns: 1fr;
+      }
+
+      .button-row {
+        display: grid;
+      }
+
+      button {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <section class="converter" aria-label="India time converter">
+      <div class="panel">
+        <h1 class="title">India Time Converter</h1>
+        <p class="subtitle">Enter a time in India and instantly see the matching time across major world cities.</p>
+
+        <div class="field-group">
+          <label for="indiaInput">India date and time</label>
+          <div class="input-shell">
+            <input id="indiaInput" type="datetime-local" aria-describedby="indiaHelp" />
+          </div>
+        </div>
+
+        <div class="button-row">
+          <button class="primary-btn" type="button" id="nowBtn">Use current India time</button>
+          <button type="button" id="resetBtn">Reset</button>
+        </div>
+
+        <div class="india-card" aria-live="polite">
+          <div class="india-label">India Standard Time</div>
+          <div class="india-time" id="indiaTime">--:--</div>
+          <div class="india-date" id="indiaDate">Choose a date and time to begin.</div>
+        </div>
+      </div>
+
+      <div class="results" id="results" aria-live="polite"></div>
+    </section>
+
+    <footer>Built with Vibe Coding | DevPro Academy</footer>
+  </main>
+
+  <script>
+    const indiaInput = document.getElementById("indiaInput");
+    const indiaTime = document.getElementById("indiaTime");
+    const indiaDate = document.getElementById("indiaDate");
+    const results = document.getElementById("results");
+    const nowBtn = document.getElementById("nowBtn");
+    const resetBtn = document.getElementById("resetBtn");
+
+    const indiaOffsetMinutes = 330;
+    const cities = [
+      { name: "Tokyo", country: "Japan", zone: "Asia/Tokyo" },
+      { name: "Sydney", country: "Australia", zone: "Australia/Sydney" },
+      { name: "Singapore", country: "Singapore", zone: "Asia/Singapore" },
+      { name: "Paris", country: "France", zone: "Europe/Paris" },
+      { name: "London", country: "United Kingdom", zone: "Europe/London" },
+      { name: "New York", country: "United States", zone: "America/New_York" },
+      { name: "San Francisco", country: "United States", zone: "America/Los_Angeles" }
+    ];
+
+    function pad(value) {
+      return String(value).padStart(2, "0");
+    }
+
+    function toInputValue(date) {
+      const indiaMs = date.getTime() + indiaOffsetMinutes * 60 * 1000;
+      const indiaDateTime = new Date(indiaMs);
+      return [
+        indiaDateTime.getUTCFullYear(),
+        pad(indiaDateTime.getUTCMonth() + 1),
+        pad(indiaDateTime.getUTCDate())
+      ].join("-") + "T" + [
+        pad(indiaDateTime.getUTCHours()),
+        pad(indiaDateTime.getUTCMinutes())
+      ].join(":");
+    }
+
+    function inputToInstant(value) {
+      if (!value) {
+        return null;
+      }
+
+      const [datePart, timePart] = value.split("T");
+      if (!datePart || !timePart) {
+        return null;
+      }
+
+      const [year, month, day] = datePart.split("-").map(Number);
+      const [hour, minute] = timePart.split(":").map(Number);
+      const utcMs = Date.UTC(year, month - 1, day, hour, minute) - indiaOffsetMinutes * 60 * 1000;
+      return new Date(utcMs);
+    }
+
+    function formatTime(date, timeZone) {
+      return new Intl.DateTimeFormat("en-US", {
+        timeZone,
+        hour: "numeric",
+        minute: "2-digit",
+        hour12: true
+      }).format(date);
+    }
+
+    function formatDate(date, timeZone) {
+      return new Intl.DateTimeFormat("en-US", {
+        timeZone,
+        weekday: "short",
+        month: "short",
+        day: "numeric",
+        year: "numeric"
+      }).format(date);
+    }
+
+    function getLocalDayNumber(date, timeZone) {
+      const parts = new Intl.DateTimeFormat("en-CA", {
+        timeZone,
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit"
+      }).formatToParts(date);
+      const values = Object.fromEntries(parts.map((part) => [part.type, part.value]));
+      return Number(`${values.year}${values.month}${values.day}`);
+    }
+
+    function getDayChip(date, timeZone) {
+      const indiaDay = getLocalDayNumber(date, "Asia/Kolkata");
+      const cityDay = getLocalDayNumber(date, timeZone);
+
+      if (cityDay > indiaDay) {
+        return "Next day";
+      }
+
+      if (cityDay < indiaDay) {
+        return "Previous day";
+      }
+
+      return "Same day";
+    }
+
+    function renderEmptyState() {
+      indiaTime.textContent = "--:--";
+      indiaDate.textContent = "Choose a date and time to begin.";
+      results.innerHTML = cities.map((city) => `
+        <article class="city-card">
+          <div>
+            <h2 class="city-name">${city.name}</h2>
+            <div class="city-country">${city.country}</div>
+          </div>
+          <div>
+            <div class="city-time">--:--</div>
+            <div class="city-date">Waiting for India time</div>
+          </div>
+          <span class="day-chip">Ready</span>
+        </article>
+      `).join("");
+    }
+
+    function updateTimes() {
+      const instant = inputToInstant(indiaInput.value);
+
+      if (!instant) {
+        renderEmptyState();
+        return;
+      }
+
+      indiaTime.textContent = formatTime(instant, "Asia/Kolkata");
+      indiaDate.textContent = formatDate(instant, "Asia/Kolkata");
+
+      results.innerHTML = cities.map((city) => `
+        <article class="city-card">
+          <div>
+            <h2 class="city-name">${city.name}</h2>
+            <div class="city-country">${city.country}</div>
+          </div>
+          <div>
+            <div class="city-time">${formatTime(instant, city.zone)}</div>
+            <div class="city-date">${formatDate(instant, city.zone)}</div>
+          </div>
+          <span class="day-chip">${getDayChip(instant, city.zone)}</span>
+        </article>
+      `).join("");
+    }
+
+    nowBtn.addEventListener("click", () => {
+      indiaInput.value = toInputValue(new Date());
+      updateTimes();
+    });
+
+    resetBtn.addEventListener("click", () => {
+      indiaInput.value = "";
+      renderEmptyState();
+      indiaInput.focus();
+    });
+
+    indiaInput.addEventListener("input", updateTimes);
+
+    indiaInput.value = toInputValue(new Date());
+    updateTimes();
+  </script>
+</body>
+</html>
