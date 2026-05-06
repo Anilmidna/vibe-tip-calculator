@@ -131,9 +131,9 @@
 
     .input-shell:focus-within {
       transform: translateY(-1px);
-      border-color: rgba(255, 226, 180, 0.9);
+      border-color: rgba(159, 231, 255, 0.9);
       background: rgba(255, 255, 255, 0.2);
-      box-shadow: 0 0 0 4px rgba(255, 209, 143, 0.16);
+      box-shadow: 0 0 0 4px rgba(79, 156, 255, 0.18);
     }
 
     input {
@@ -209,14 +209,14 @@
 
     button:hover {
       transform: translateY(-2px);
-      border-color: rgba(255, 226, 180, 0.78);
+      border-color: rgba(159, 231, 255, 0.78);
       background: rgba(255, 255, 255, 0.22);
-      box-shadow: 0 12px 28px rgba(80, 12, 0, 0.2);
+      box-shadow: 0 12px 28px rgba(3, 22, 52, 0.26);
     }
 
     button:focus-visible {
       outline: 0;
-      box-shadow: 0 0 0 4px rgba(255, 209, 143, 0.22);
+      box-shadow: 0 0 0 4px rgba(79, 156, 255, 0.24);
     }
 
     .primary-btn {
@@ -246,7 +246,7 @@
     .city-card:hover {
       transform: translateY(-3px);
       background: rgba(255, 255, 255, 0.17);
-      border-color: rgba(255, 226, 180, 0.44);
+      border-color: rgba(159, 231, 255, 0.44);
     }
 
     .city-name {
@@ -422,6 +422,15 @@
       }).format(date);
     }
 
+    function formatTimeZone(date, timeZone) {
+      const parts = new Intl.DateTimeFormat("en-US", {
+        timeZone,
+        timeZoneName: "short"
+      }).formatToParts(date);
+      const zoneName = parts.find((part) => part.type === "timeZoneName");
+      return zoneName ? zoneName.value : "";
+    }
+
     function formatDate(date, timeZone) {
       return new Intl.DateTimeFormat("en-US", {
         timeZone,
@@ -494,7 +503,7 @@
             <div class="city-country">${city.country}</div>
           </div>
           <div>
-            <div class="city-time">${formatTime(instant, city.zone)}</div>
+            <div class="city-time">${formatTime(instant, city.zone)} ${formatTimeZone(instant, city.zone)}</div>
             <div class="city-date">${formatDate(instant, city.zone)}</div>
           </div>
           <span class="day-chip">${getDayChip(instant, city.zone)}</span>
